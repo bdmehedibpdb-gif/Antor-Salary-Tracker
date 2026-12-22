@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাপ্তাহিক বেতন ও অগ্রিম হিসাব খাতা</title>
+    <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Print Statement Styles: Pure Black & White Text + Crisp Bordered Tables Only (No Graphics/Fills/Icons) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm;
+            }
+            *, *::before, *::after {
+                background: transparent !important;
+                background-color: transparent !important;
+                background-image: none !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                filter: none !important;
+                border-radius: 0 !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11.5pt !important;
+                line-height: 1.4 !important;
+            }
+            /* Hide all UI controls, icons, SVGs, progress bars, forms, and interactive widgets */
+            .no-print, i, svg, .fa, .fas, .far, .fa-solid, .fa-regular, button, input, select {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container {
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            /* Strip pill/badge decorations so week labels print as clean plain text */
+            #transactionTableBody span {
+                border: none !important;
+                padding: 0 !important;
+                font-weight: 500 !important;
+                display: inline !important;
+            }
+            /* Crisp black-bordered ledger table */
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-top: 8px !important;
+            }
+            thead {
+                display: table-header-group !important;
+            }
+            tr {
+                page-break-inside: avoid !important;
+            }
+            th, td {
+                border: 1px solid #000000 !important;
+                padding: 7px 9px !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            th {
+                font-weight: 700 !important;
+            }
+            /* Clean black-bordered summary box */
+            .print-summary-box {
+                border: 1px solid #000000 !important;
+                padding: 12px 14px !important;
+                background: #ffffff !important;
+                page-break-inside: avoid !important;
+            }
+            .print-signature-row {
+                page-break-inside: avoid !important;
+            }
+            .tab-panel {
+                display: block !important;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        .tab-panel.hidden {
+            display: none !important;
+        }
+
+        /* Smooth slide-in animation for toast */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar (Hidden on Print) -->
+    <header class="no-print sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-tight">সাপ্তাহিক বেতন ও অগ্রিম হিসাব</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">প্রতি সপ্তাহের উত্তোলন ও মাস শেষের পাওনা ট্র্যাকার</p>
+                </div>
+            </div>
+
+            <!-- Main App Tabs Switcher -->
+            <div class="flex items-center bg-slate-100 dark:bg-slate-700/90 p-1 rounded-xl border border-slate-200 dark:border-slate-600">
+                <button type="button" id="tabBtnWeekly" onclick="switchMainTab('weekly')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-week"></i>
+                    <span>সাপ্তাহিক বেতন</span>
+                </button>
+                <button type="button" id="tabBtnAttendance" onclick="switchMainTab('attendance')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>বেতন ও অনুপস্থিতি</span>
+                </button>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Export Backup Button -->
+                <button type="button" onclick="exportBackupJSON()" title="ডাটা ব্যাকআপ ডাউনলোড করুন" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/40 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-download"></i>
+                    <span>এক্সপোর্ট</span>
+                </button>
+
+                <!-- Import Backup Button -->
+                <label title="ডাটা রিস্টোর করুন" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-upload"></i>
+                    <span>ইম্পোর্ট</span>
+                    <input type="file" id="headerImportFileInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+
+                <!-- Month/Year Selector -->
+                <div class="flex items-center bg-slate-100 dark:bg-slate-700 rounded-xl p-1 border border-slate-200 dark:border-slate-600">
+                    <select id="monthSelect" aria-label="মাস নির্বাচন" class="bg-transparent text-sm font-semibold px-2.5 py-1.5 rounded-lg focus:outline-none cursor-pointer dark:text-white">
+                        <option value="01">জানুয়ারি</option>
+                        <option value="02">ফেব্রুয়ারি</option>
+                        <option value="03">মার্চ</option>
+                        <option value="04">এপ্রিল</option>
+                        <option value="05">মে</option>
+                        <option value="06">জুন</option>
+                        <option value="07">জুলাই</option>
+                        <option value="08">আগস্ট</option>
+                        <option value="09">সেপ্টেম্বর</option>
+                        <option value="10">অক্টোবর</option>
+                        <option value="11">নভেম্বর</option>
+                        <option value="12">ডিসেম্বর</option>
+                    </select>
+                    <select id="yearSelect" aria-label="বছর নির্বাচন" class="bg-transparent text-sm font-semibold px-2.5 py-1.5 rounded-lg focus:outline-none cursor-pointer border-l border-slate-300 dark:border-slate-600 dark:text-white">
+                        <option value="2025">২০২৫</option>
+                        <option value="2026" selected>২০২৬</option>
+                        <option value="2027">২০২৭</option>
+                        <option value="2028">২০২৮</option>
+                    </select>
+                </div>
+
+                <!-- Print Button -->
+                <button onclick="handlePrint()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-sm font-medium flex items-center gap-2 transition shadow-sm cursor-pointer" title="হিসাব স্টেটমেন্ট প্রিন্ট করুন">
+                    <i class="fa-solid fa-print"></i>
+                    <span class="hidden sm:inline">প্রিন্ট স্টেটমেন্ট</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle" onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-400 flex items-center justify-center transition cursor-pointer" title="ডার্ক / লাইট মোড পরিবর্তন">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6 print-container">
+
+        <!-- TAB 1: WEEKLY SALARY TRACKER -->
+        <div id="weeklyTabContent" class="tab-panel space-y-6">
+
+        <!-- PRINT ONLY FORMAL HEADER -->
+        <div class="print-only border-b-2 border-black pb-4 mb-5">
+            <div class="text-center">
+                <h1 id="printCompanyTitle" class="text-2xl font-bold tracking-wide">আটিয়া শাহানশাহ্ প্রেস</h1>
+                <p class="text-base font-semibold mt-1">মাসিক বেতন ও সাপ্তাহিক অগ্রিম উত্তোলনের চূড়ান্ত হিসাব বিবরণী</p>
+                <p class="text-sm mt-1">হিসাবের মাস: <span id="printMonthYear" class="font-bold">ডিসেম্বর ২০২৬</span></p>
+            </div>
+            <div class="mt-4 flex justify-between text-sm border-t border-gray-400 pt-3">
+                <div>
+                    <p><span class="font-semibold">কর্মচারীর নাম:</span> <span id="printEmpName">মেহেদী হাসান অন্তর</span></p>
+                    <p><span class="font-semibold">পদবী / বিবরণ:</span> গ্রাফিক্স ডিজাইনার / কর্মচারী</p>
+                </div>
+                <div class="text-right">
+                    <p><span class="font-semibold">প্রিন্টের তারিখ:</span> <span id="printDate"></span></p>
+                    <p><span class="font-semibold">মাসিক মূল বেতন:</span> <span id="printBaseSalary" class="font-bold">০ ৳</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. Summary Dashboard Cards (Visible on Web, Compact Box on Print) -->
+        <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card 1: Monthly Salary -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">মাসিক মোট বেতন</span>
+                    <span class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-1">
+                    <span id="cardTotalSalary" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">০</span>
+                    <span class="text-base font-semibold text-slate-500 dark:text-slate-400">৳</span>
+                </div>
+                <p id="cardNetSalaryNote" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">নির্ধারিত মূল বেতন</p>
+            </div>
+
+            <!-- Card 2: Total Weekly Withdrawals -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">মোট সাপ্তাহিক উত্তোলন</span>
+                    <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-1">
+                    <span id="cardTotalWithdrawn" class="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400">০</span>
+                    <span class="text-base font-semibold text-amber-600/80 dark:text-amber-400/80">৳</span>
+                </div>
+                <p id="cardWithdrawCount" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">মোট ০ বার টাকা নেওয়া হয়েছে</p>
+            </div>
+
+            <!-- Card 3: Deductions -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">অনুপস্থিতি / কর্তন</span>
+                    <span class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                        <i class="fa-solid fa-user-clock"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-1">
+                    <span id="cardDeduction" class="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400">০</span>
+                    <span class="text-base font-semibold text-rose-600/80 dark:text-rose-400/80">৳</span>
+                </div>
+                <p id="cardDeductionDetail" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">কোনো কর্তন নেই</p>
+            </div>
+
+            <!-- Card 4: Remaining Balance -->
+            <div id="remainingCard" class="bg-emerald-600 dark:bg-emerald-700 text-white rounded-2xl p-5 shadow-md shadow-emerald-600/20 relative overflow-hidden transition-colors">
+                <div class="flex items-center justify-between">
+                    <span id="remainingCardLabel" class="text-sm font-medium text-emerald-100">অবশিষ্ট প্রাপ্য বেতন</span>
+                    <span class="w-9 h-9 rounded-xl bg-white/15 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-coins"></i>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-1">
+                    <span id="cardRemaining" class="text-2xl sm:text-3xl font-bold">০</span>
+                    <span class="text-base font-semibold text-emerald-100">৳</span>
+                </div>
+                <p id="cardRemainingStatus" class="text-xs text-emerald-100 mt-1.5">মাস শেষে মালিকের কাছে পাওনা</p>
+            </div>
+        </section>
+
+        <!-- Weekly Salary Breakdown Card (Hidden on Print) -->
+        <section class="no-print bg-gradient-to-br from-indigo-50 via-blue-50/80 to-emerald-50/60 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800/90 rounded-2xl p-5 border border-indigo-200/80 dark:border-indigo-800/50 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-indigo-200/60 dark:border-slate-700">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-calendar-week"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">সাপ্তাহিক প্রাপ্য হিসাব (Weekly Salary Breakdown)</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">আপনার মাসিক বেতন অনুযায়ী প্রতি সপ্তাহ ও দিনের প্রাপ্য টাকার সঠিক হিসাব</p>
+                    </div>
+                </div>
+                <span id="weeklyStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+                    ১ম সপ্তাহ: ০ ৳ বাকি
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <!-- 1. Net Monthly Salary -->
+                <div class="bg-white/90 dark:bg-slate-700/60 rounded-xl p-3.5 border border-indigo-100 dark:border-slate-600/70">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block">মোট মাসিক নিট বেতন</span>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="breakdownNetMonthly" class="text-xl font-bold text-slate-900 dark:text-white">০</span>
+                        <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">৳</span>
+                    </div>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">কর্তন বাদে চূড়ান্ত প্রাপ্য</span>
+                </div>
+
+                <!-- 2. Weekly Allowance (4 Weeks) -->
+                <div class="bg-indigo-600 text-white rounded-xl p-3.5 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-indigo-100">প্রতি সপ্তাহে প্রাপ্য (৪ সপ্তাহ)</span>
+                        <i class="fa-solid fa-star text-amber-300 text-xs" title="আদর্শ সাপ্তাহিক হিসাব"></i>
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="breakdownWeekly4" class="text-2xl font-bold">০</span>
+                        <span class="text-sm font-semibold text-indigo-100">৳</span>
+                    </div>
+                    <span class="text-[11px] text-indigo-100/90 mt-0.5 block">মাসিক নিট বেতন ÷ ৪</span>
+                </div>
+
+                <!-- 3. Daily Rate (30 Days) -->
+                <div class="bg-white/90 dark:bg-slate-700/60 rounded-xl p-3.5 border border-indigo-100 dark:border-slate-600/70">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 block">দৈনিক বেতন হার</span>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="breakdownDailyRate" class="text-xl font-bold text-blue-600 dark:text-blue-400">০</span>
+                        <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">৳</span>
+                    </div>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">মাসিক মূল বেতন ÷ ৩০ দিন</span>
+                </div>
+
+                <!-- 4. Weekly Average (Actual Fri-Thu Weeks) -->
+                <div class="bg-white/90 dark:bg-slate-700/60 rounded-xl p-3.5 border border-indigo-100 dark:border-slate-600/70">
+                    <span id="breakdownActualWeekLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400 block">চলতি মাসের ৫ সপ্তাহে গড় প্রাপ্য</span>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="breakdownWeekly5" class="text-xl font-bold text-emerald-600 dark:text-emerald-400">০</span>
+                        <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">৳</span>
+                    </div>
+                    <span id="breakdownActualWeekSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">শুক্র-বৃহঃ সপ্তাহ সংখ্যা অনুযায়ী</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Friday-to-Thursday Interactive Monthly Calendar Section (Hidden on Print) -->
+        <section class="no-print bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+                            সাপ্তাহিক ক্যালেন্ডার (শুক্রবার – বৃহস্পতিবার)
+                        </h2>
+                        <p id="calendarSubtitle" class="text-xs text-slate-500 dark:text-slate-400">
+                            প্রতিটি সারি শুক্রবার থেকে বৃহস্পতিবার পর্যন্ত ১ সপ্তাহ নির্দেশ করে • তারিখে ক্লিক করে এন্ট্রি করুন
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> আজকের তারিখ
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> টাকা উত্তোলনের দিন
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-indigo-100 dark:bg-indigo-900/60 border border-indigo-300 dark:border-indigo-700 inline-block"></span> নির্বাচিত সপ্তাহ
+                    </span>
+                </div>
+            </div>
+
+            <!-- Calendar Grid Wrapper -->
+            <div class="overflow-x-auto">
+                <div class="min-w-[640px]">
+                    <!-- Weekday Column Headers (Friday to Thursday) -->
+                    <div class="grid grid-cols-12 gap-1.5 mb-2 text-center text-xs font-bold">
+                        <div class="col-span-3 py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-left pl-3">
+                            সপ্তাহ (শুক্র – বৃহঃ)
+                        </div>
+                        <div class="col-span-1 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300">শুক্র</div>
+                        <div class="col-span-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200">শনি</div>
+                        <div class="col-span-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200">রবি</div>
+                        <div class="col-span-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200">সোম</div>
+                        <div class="col-span-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200">মঙ্গল</div>
+                        <div class="col-span-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200">বুধ</div>
+                        <div class="col-span-1 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">বৃহঃ</div>
+                        <div class="col-span-2 py-2 px-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-right pr-3">
+                            সাপ্তাহিক হিসাব
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Friday-to-Thursday Week Rows -->
+                    <div id="friThuCalendarBody" class="space-y-2">
+                        <!-- Injected dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Bar Section (Hidden on Print) -->
+        <section class="no-print bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">বেতন উত্তোলনের অগ্রগতি:</span>
+                    <span id="progressBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">০% উত্তোলিত</span>
+                </div>
+                <span id="progressText" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">অবশিষ্ট ১০০% পাওনা আছে</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden p-0.5">
+                <div id="progressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- Main Grid: Left Settings & Entry Form | Right History Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column (5 cols on lg): Profile/Salary Settings + New Weekly Withdrawal Form -->
+            <div class="no-print lg:col-span-5 space-y-6">
+
+                <!-- Weekly Withdrawal / Advance Entry Form -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                        <h2 id="formTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle text-emerald-600 dark:text-emerald-400"></i>
+                            <span>সাপ্তাহিক টাকা উত্তোলন যোগ করুন</span>
+                        </h2>
+                        <button type="button" id="cancelEditBtn" onclick="resetEntryForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">বাতিল করুন</button>
+                    </div>
+
+                    <form id="entryForm" onsubmit="handleEntrySubmit(event)" class="space-y-4">
+                        <input type="hidden" id="editEntryId" value="">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Date Picker -->
+                            <div>
+                                <label for="entryDate" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">তারিখ <span class="text-rose-500">*</span></label>
+                                <input type="date" id="entryDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+
+                            <!-- Week Selector -->
+                            <div>
+                                <label for="entryWeek" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">সপ্তাহ (শুক্র – বৃহঃ) <span class="text-rose-500">*</span></label>
+                                <select id="entryWeek" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="১ম সপ্তাহ">১ম সপ্তাহ</option>
+                                    <option value="২য় সপ্তাহ">২য় সপ্তাহ</option>
+                                    <option value="৩য় সপ্তাহ">৩য় সপ্তাহ</option>
+                                    <option value="৪র্থ সপ্তাহ">৪র্থ সপ্তাহ</option>
+                                    <option value="৫ম সপ্তাহ">৫ম সপ্তাহ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Amount Input -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="entryAmount" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">টাকার পরিমাণ (৳) <span class="text-rose-500">*</span></label>
+                                <span id="selectedWeekHint" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">এই সপ্তাহে নেওয়া হয়েছে: ০ ৳</span>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">৳</span>
+                                <input type="number" id="entryAmount" min="1" step="any" required placeholder="যেমন: ৩০০০" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <!-- Quick amount chips -->
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="fillWeeklyAllowance('prorata')" id="fillProRataBtn" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-xs transition cursor-pointer flex items-center gap-1" title="এই সপ্তাহের দিন সংখ্যা অনুযায়ী আনুপাতিক প্রাপ্য টাকা বসান">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+                                    <span>সপ্তাহের প্রাপ্য বসাও</span>
+                                </button>
+                                <button type="button" onclick="fillWeeklyAllowance('quarter')" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs transition cursor-pointer" title="মাসিক বেতনের ৪ ভাগের ১ ভাগ বসান">
+                                    ১/৪ ভাগ বসাও
+                                </button>
+                                <button type="button" onclick="setQuickAmount(1000)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-emerald-900/40 transition cursor-pointer">+১,০০০</button>
+                                <button type="button" onclick="setQuickAmount(2000)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-emerald-900/40 transition cursor-pointer">+২,০০০</button>
+                                <button type="button" onclick="setQuickAmount(3000)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-emerald-900/40 transition cursor-pointer">+৩,০০০</button>
+                            </div>
+                        </div>
+
+                        <!-- Note / Purpose -->
+                        <div>
+                            <label for="entryNote" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">মন্তব্য / বিবরণ</label>
+                            <input type="text" id="entryNote" placeholder="যেমন: সাপ্তাহিক বাজার খরচ, নগদ গ্রহণ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+
+                        <button type="submit" id="submitEntryBtn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span id="submitBtnText">হিসাবে যোগ করুন</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Monthly Profile & Salary Setup Accordion/Card -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-blue-600 dark:text-blue-400"></i>
+                            <span>বেতন ও প্রোফাইল সেটিংস</span>
+                        </h2>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">অটো সেভ</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="empNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">কর্মচারীর নাম</label>
+                                <input type="text" id="empNameInput" oninput="saveProfileSettings()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="companyNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">প্রতিষ্ঠানের নাম</label>
+                                <input type="text" id="companyNameInput" oninput="saveProfileSettings()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- Monthly Base Salary -->
+                        <div>
+                            <label for="baseSalaryInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">মাসিক মূল বেতন (৳) - <span id="settingsMonthLabel" class="text-emerald-600 dark:text-emerald-400"></span></label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">৳</span>
+                                <input type="number" id="baseSalaryInput" min="0" step="any" oninput="saveMonthSettings()" placeholder="যেমন: ১৫০০০" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- Optional Absence / Deduction -->
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">অনুপস্থিতি বা অন্যান্য কর্তন (ঐচ্ছিক)</label>
+                                <select id="deductionType" onchange="saveMonthSettings()" class="text-xs bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 focus:outline-none">
+                                    <option value="amount">সরাসরি টাকা (৳)</option>
+                                    <option value="days">অনুপস্থিত দিন (৩০ দিনে হিসাব)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <input type="number" id="deductionValue" min="0" step="any" oninput="saveMonthSettings()" placeholder="০" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                                <div>
+                                    <input type="text" id="deductionReason" oninput="saveMonthSettings()" placeholder="কারণ (যেমন: ২ দিন ছুটি)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700/70 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column (7 cols on lg): Transaction History Table & Print Statement Area -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm print-container">
+                    <!-- Table Header -->
+                    <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-emerald-600 dark:text-emerald-400"></i>
+                                <span>সাপ্তাহিক উত্তোলনের বিস্তারিত তালিকা</span>
+                            </h2>
+                            <p id="tableSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ডিসেম্বর ২০২৬-এর সকল লেনদেন</p>
+                        </div>
+
+                        <!-- Week Filter -->
+                        <select id="weekFilter" onchange="renderAll()" class="text-xs sm:text-sm bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-2 font-medium focus:outline-none cursor-pointer">
+                            <option value="ALL">সকল সপ্তাহ দেখুন</option>
+                        </select>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/80 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs sm:text-sm border-b border-slate-200 dark:border-slate-700">
+                                    <th class="py-3 px-3 font-bold w-12 text-center">নং</th>
+                                    <th class="py-3 px-3 font-bold">তারিখ</th>
+                                    <th class="py-3 px-3 font-bold">সপ্তাহ</th>
+                                    <th class="py-3 px-3 font-bold">বিবরণ / মন্তব্য</th>
+                                    <th class="py-3 px-3 font-bold text-right">টাকার পরিমাণ</th>
+                                    <th class="no-print py-3 px-3 font-bold text-center w-24">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/70 text-sm">
+                                <!-- Rows injected via JS -->
+                            </tbody>
+                            <tfoot id="transactionTableFoot" class="bg-slate-50 dark:bg-slate-800/90 font-bold text-sm border-t-2 border-slate-200 dark:border-slate-600">
+                                <!-- Summary Footer injected via JS -->
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Print-Only Final Summary & Signature Block -->
+                    <div class="print-only mt-6 space-y-5">
+                        <div class="print-summary-box border border-black p-4">
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div>মাসিক মূল বেতন:</div>
+                                <div class="text-right font-bold" id="printSumBase">০ ৳</div>
+
+                                <div>অনুপস্থিতি / অন্যান্য কর্তন:</div>
+                                <div class="text-right font-bold" id="printSumDeduction">০ ৳</div>
+
+                                <div>নিট প্রাপ্য বেতন:</div>
+                                <div class="text-right font-bold" id="printSumNet">০ ৳</div>
+
+                                <div>মোট সাপ্তাহিক অগ্রিম উত্তোলন (-):</div>
+                                <div class="text-right font-bold" id="printSumWithdrawn">০ ৳</div>
+
+                                <div class="border-t border-black pt-2 text-base font-bold">মাস শেষে অবশিষ্ট প্রাপ্য / পাওনা:</div>
+                                <div class="border-t border-black pt-2 text-right text-base font-bold" id="printSumRemaining">০ ৳</div>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-dashed border-gray-400 text-sm">
+                                <span class="font-semibold">কথায় (অবশিষ্ট পাওনা):</span> <span id="printAmountInWords" class="font-bold">শূন্য টাকা মাত্র</span>
+                            </div>
+                        </div>
+
+                        <!-- Two Signature Lines -->
+                        <div class="print-signature-row pt-14 pb-2 flex justify-between items-end px-4 text-sm">
+                            <div class="text-center">
+                                <div class="w-48 border-t border-black pt-1.5 font-bold">কর্মচারীর স্বাক্ষর</div>
+                                <div id="printSignEmpName" class="text-xs mt-0.5">মেহেদী হাসান অন্তর</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-48 border-t border-black pt-1.5 font-bold">মালিক / কর্তৃপক্ষের স্বাক্ষর</div>
+                                <div id="printSignCompName" class="text-xs mt-0.5">আটিয়া শাহানশাহ্ প্রেস</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Backup, Restore & Reset Controls (Hidden on Print) -->
+                    <div class="no-print mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-download text-blue-600 dark:text-blue-400"></i>
+                                <span>ব্যাকআপ ডাউনলোড</span>
+                            </button>
+
+                            <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-upload text-emerald-600 dark:text-emerald-400"></i>
+                                <span>ব্যাকআপ রিস্টোর</span>
+                                <input type="file" id="importFileInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <button type="button" onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>চলতি মাস রিসেট করুন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Helpful Tip Card (Hidden on Print) -->
+                <div class="no-print bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <strong class="font-bold text-slate-900 dark:text-white">পরামর্শ:</strong> প্রতি সপ্তাহে টাকা নেওয়ার সাথে সাথে তারিখ ও সপ্তাহ নির্বাচন করে লিখে রাখুন। মাস শেষে <strong>"প্রিন্ট স্টেটমেন্ট"</strong> বাটনে চাপ দিলে মালিক ও কর্মচারীর স্বাক্ষরসহ একটি পরিচ্ছন্ন হিসাবের কপি তৈরি হবে, যা দেখিয়ে সহজেই বাকি পাওনা বুঝে নিতে পারবেন।
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        </div> <!-- END TAB 1 -->
+
+        <!-- TAB 2: SALARY & ABSENCE TRACKER (EMBEDDED SECOND FILE) -->
+        <div id="attendanceTabContent" class="tab-panel hidden space-y-6">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+                    <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-blue-600 dark:text-blue-400"></i>
+                        <span>বেতন ও অনুপস্থিতি হিসাব কনফিগারেশন</span>
+                    </h2>
+                    <span class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/50 px-2.5 py-1 rounded-full font-semibold">
+                        অটো-সেভ সক্রিয়
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div>
+                        <label for="attEmployeeName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">আপনার নাম / প্রতিষ্ঠানের নাম</label>
+                        <input type="text" id="attEmployeeName" placeholder="যেমন: মো: রহিম" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-800 font-medium text-sm">
+                    </div>
+
+                    <div>
+                        <label for="attMonthPicker" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">মাস ও বছর নির্বাচন</label>
+                        <input type="month" id="attMonthPicker" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-700 font-medium text-sm">
+                    </div>
+
+                    <div>
+                        <label for="attMonthlySalary" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">মাসিক বেতন (টাকা)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-slate-400 font-semibold text-sm">৳</span>
+                            <input type="number" id="attMonthlySalary" placeholder="যেমন: ২৫০০০" min="0" class="w-full pl-8 pr-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-800 font-bold text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="attTotalDays" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">মাসে মোট কার্যদিবস (দিন)</label>
+                        <input type="number" id="attTotalDays" value="30" min="1" max="31" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-800 font-bold text-sm">
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl p-2.5 flex flex-col justify-center">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">দৈনিক বেতন হার:</span>
+                        <span id="attDailyRateDisplay" class="text-base font-extrabold text-blue-700 dark:text-blue-400">৳ 0 / দিন</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">মাসিক মূল বেতন</p>
+                    <p id="attSumBaseSalary" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">৳ 0</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-rose-200/80 dark:border-rose-900/50 shadow-sm">
+                    <p class="text-xs text-rose-600 dark:text-rose-400 font-medium">অনুপস্থিতি কাটা (মোট <span id="attSumAbsentDays">0</span> দিন)</p>
+                    <p id="attSumDeduction" class="text-2xl font-bold mt-1 text-rose-600 dark:text-rose-400">- ৳ 0</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-900/50 shadow-sm">
+                    <p class="text-xs text-amber-600 dark:text-amber-400 font-medium">মোট অগ্রিম নেওয়া টাকা</p>
+                    <p id="attSumAdvance" class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">- ৳ 0</p>
+                </div>
+
+                <div class="bg-emerald-600 dark:bg-emerald-700 text-white rounded-2xl p-5 shadow-md shadow-emerald-600/20">
+                    <p class="text-xs text-emerald-100 font-semibold">অবশিষ্ট প্রদেয় বেতন (Net)</p>
+                    <p id="attSumNetSalary" class="text-3xl font-black mt-1 text-white">৳ 0</p>
+                </div>
+            </div>
+
+            <!-- Absence Calendar & Advance Ledger Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <i class="fa-solid fa-calendar-xmark text-rose-500"></i>
+                                <span>অনুপস্থিতি / ছুটির তারিখ সিলেক্ট করুন</span>
+                            </h3>
+                            <span class="text-xs bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 px-2.5 py-1 rounded-full font-semibold">
+                                লাল = অনুপস্থিত
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">যেসব দিনে আপনি অনুপস্থিত বা ছুটিতে ছিলেন, সেই তারিখের ওপর ক্লিক করুন:</p>
+
+                        <div id="attCalendarGrid" class="grid grid-cols-5 sm:grid-cols-7 gap-2 my-4"></div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center text-sm">
+                        <span class="text-slate-600 dark:text-slate-300 text-xs">মোট অনুপস্থিতি: <strong id="attTotalAbsentCountText" class="text-rose-600 dark:text-rose-400 font-bold text-sm">0</strong> দিন</span>
+                        <button type="button" onclick="attClearAbsences()" class="text-xs text-slate-500 dark:text-slate-400 underline hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer">
+                            সব ছুটি রিসেট করুন
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700 p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-700 pb-3 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-hand-holding-dollar text-amber-500"></i>
+                            <span>গৃহীত অগ্রিম টাকার বিবরণী</span>
+                        </h3>
+
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <button type="button" onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-download"></i>
+                                <span>ব্যাকআপ এক্সপোর্ট</span>
+                            </button>
+                            <label class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-upload"></i>
+                                <span>ব্যাকআপ ইম্পোর্ট</span>
+                                <input type="file" id="attImportFileInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <form id="attAdvanceForm" class="space-y-3 mb-4" onsubmit="attAddAdvanceEntry(event)">
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="attAdvanceDate" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">তারিখ</label>
+                                    <input type="date" id="attAdvanceDate" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="attAdvanceAmount" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">টাকার পরিমাণ (৳)</label>
+                                    <input type="number" id="attAdvanceAmount" placeholder="যেমন: ১০০০" min="1" required class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="attAdvanceNote" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">কারণ / নোট (ঐচ্ছিক)</label>
+                                <input type="text" id="attAdvanceNote" placeholder="যেমন: চিকিৎসার খরচ" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-white rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>অগ্রিম যুক্ত করুন</span>
+                            </button>
+                        </form>
+
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">অগ্রিমের তালিকা</h4>
+                        <div class="overflow-y-auto max-h-52 border border-slate-200 dark:border-slate-700 rounded-xl">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 sticky top-0">
+                                    <tr>
+                                        <th class="p-2.5 border-b border-slate-200 dark:border-slate-600">তারিখ</th>
+                                        <th class="p-2.5 border-b border-slate-200 dark:border-slate-600">বিবরণ</th>
+                                        <th class="p-2.5 text-right border-b border-slate-200 dark:border-slate-600">টাকা</th>
+                                        <th class="p-2.5 text-center border-b border-slate-200 dark:border-slate-600">মুছুন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attAdvanceTableBody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- END TAB 2 -->
+
+    </main>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white">নিশ্চিত করুন</h3>
+            </div>
+            <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">আপনি কি নিশ্চিত?</p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold transition cursor-pointer">না, থাক</button>
+                <button type="button" id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">হ্যাঁ, মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE & CONSTANTS
+        // ==========================================
+        const STORAGE_KEY = 'weekly_salary_tracker_v1';
+
+        const BENGALI_MONTHS = {
+            '01': 'জানুয়ারি', '02': 'ফেব্রুয়ারি', '03': 'মার্চ', '04': 'এপ্রিল',
+            '05': 'মে', '06': 'জুন', '07': 'জুলাই', '08': 'আগস্ট',
+            '09': 'সেপ্টেম্বর', '10': 'অক্টোবর', '11': 'নভেম্বর', '12': 'ডিসেম্বর'
+        };
+
+        const WEEK_ORDINAL_LABELS = [
+            '১ম সপ্তাহ', '২য় সপ্তাহ', '৩য় সপ্তাহ', '৪র্থ সপ্তাহ', '৫ম সপ্তাহ', '৬ষ্ঠ সপ্তাহ'
+        ];
+
+        const BENGALI_DAY_SHORT = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+        const DEFAULT_STATE = {
+            theme: 'light',
+            profile: {
+                employeeName: 'মেহেদী হাসান অন্তর',
+                companyName: 'আটিয়া শাহানশাহ্ প্রেস',
+                defaultBaseSalary: 15000
+            },
+            // Keyed by "YYYY-MM", e.g., "2026-12"
+            months: {}
+        };
+
+        let appState = loadState();
+        let currentMonthKey = getDefaultMonthKey();
+        let pendingModalAction = null;
+        let activeMainTab = 'weekly';
+
+        const ATT_STORAGE_KEY = 'salary_tracker_data';
+        let attData = {
+            employeeName: '',
+            selectedMonth: new Date().toISOString().slice(0, 7),
+            monthlySalary: 0,
+            totalDays: 30,
+            absentDays: [],
+            advances: []
+        };
+
+        function switchMainTab(tabName) {
+            activeMainTab = tabName;
+            const weeklyPanel = document.getElementById('weeklyTabContent');
+            const attPanel = document.getElementById('attendanceTabContent');
+            const weeklyBtn = document.getElementById('tabBtnWeekly');
+            const attBtn = document.getElementById('tabBtnAttendance');
+
+            const activeClasses = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-xs transition cursor-pointer flex items-center gap-1.5';
+            const inactiveClasses = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer flex items-center gap-1.5';
+
+            if (tabName === 'attendance') {
+                weeklyPanel.classList.add('hidden');
+                attPanel.classList.remove('hidden');
+                attBtn.className = activeClasses;
+                weeklyBtn.className = inactiveClasses;
+                attRenderCalendar();
+                attRenderAdvanceTable();
+                attUpdateCalculations();
+            } else {
+                attPanel.classList.add('hidden');
+                weeklyPanel.classList.remove('hidden');
+                weeklyBtn.className = activeClasses;
+                attBtn.className = inactiveClasses;
+                renderAll();
+            }
+        }
+
+        function attLoadSavedData() {
+            const saved = localStorage.getItem(ATT_STORAGE_KEY);
+            const advDateEl = document.getElementById('attAdvanceDate');
+            if (advDateEl && !advDateEl.value) {
+                advDateEl.value = new Date().toISOString().slice(0, 10);
+            }
+
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    attData = { ...attData, ...parsed };
+                } catch (e) {
+                    console.error('Error loading attendance data:', e);
+                }
+            }
+
+            document.getElementById('attEmployeeName').value = attData.employeeName || appState.profile.employeeName || '';
+            document.getElementById('attMonthPicker').value = attData.selectedMonth || new Date().toISOString().slice(0, 7);
+            document.getElementById('attMonthlySalary').value = attData.monthlySalary || '';
+            document.getElementById('attTotalDays').value = attData.totalDays || 30;
+        }
+
+        function attSaveData() {
+            localStorage.setItem(ATT_STORAGE_KEY, JSON.stringify(attData));
+        }
+
+        function attSetupListeners() {
+            document.getElementById('attEmployeeName').addEventListener('input', (e) => {
+                attData.employeeName = e.target.value;
+                attSaveData();
+            });
+
+            document.getElementById('attMonthPicker').addEventListener('change', (e) => {
+                attData.selectedMonth = e.target.value;
+                if (e.target.value) {
+                    const [year, month] = e.target.value.split('-');
+                    const daysInMonth = new Date(year, month, 0).getDate();
+                    attData.totalDays = daysInMonth;
+                    document.getElementById('attTotalDays').value = daysInMonth;
+                }
+                attData.absentDays = [];
+                attRenderCalendar();
+                attUpdateCalculations();
+            });
+
+            document.getElementById('attMonthlySalary').addEventListener('input', (e) => {
+                attData.monthlySalary = parseFloat(e.target.value) || 0;
+                attUpdateCalculations();
+            });
+
+            document.getElementById('attTotalDays').addEventListener('input', (e) => {
+                attData.totalDays = parseInt(e.target.value, 10) || 30;
+                attRenderCalendar();
+                attUpdateCalculations();
+            });
+        }
+
+        function attRenderCalendar() {
+            const grid = document.getElementById('attCalendarGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const totalDays = attData.totalDays || 30;
+
+            for (let day = 1; day <= totalDays; day++) {
+                const isAbsent = attData.absentDays.includes(day);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center transition cursor-pointer select-none ${
+                    isAbsent
+                        ? 'bg-rose-100 border-rose-500 text-rose-700 dark:bg-rose-900/60 dark:border-rose-400 dark:text-rose-200'
+                        : 'bg-slate-50 dark:bg-slate-700/60 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+                }`;
+                btn.textContent = toBengaliNumber(day);
+                btn.onclick = () => attToggleAbsentDay(day);
+                grid.appendChild(btn);
+            }
+        }
+
+        function attToggleAbsentDay(day) {
+            const idx = attData.absentDays.indexOf(day);
+            if (idx > -1) {
+                attData.absentDays.splice(idx, 1);
+            } else {
+                attData.absentDays.push(day);
+            }
+            attRenderCalendar();
+            attUpdateCalculations();
+        }
+
+        function attClearAbsences() {
+            if (attData.absentDays.length === 0) return;
+            attData.absentDays = [];
+            attRenderCalendar();
+            attUpdateCalculations();
+            showToast('অনুপস্থিতির তালিকা রিসেট করা হয়েছে', 'info');
+        }
+
+        function attAddAdvanceEntry(e) {
+            e.preventDefault();
+            const date = document.getElementById('attAdvanceDate').value;
+            const amount = parseFloat(document.getElementById('attAdvanceAmount').value) || 0;
+            const note = document.getElementById('attAdvanceNote').value.trim();
+
+            if (amount <= 0 || !date) return;
+
+            attData.advances.push({
+                id: Date.now(),
+                date,
+                amount,
+                note: note || 'অগ্রিম'
+            });
+
+            document.getElementById('attAdvanceAmount').value = '';
+            document.getElementById('attAdvanceNote').value = '';
+            attRenderAdvanceTable();
+            attUpdateCalculations();
+            showToast('অগ্রিম টাকা হিসাবের সাথে যুক্ত হয়েছে', 'success');
+        }
+
+        function attDeleteAdvanceEntry(id) {
+            attData.advances = attData.advances.filter(item => item.id !== id);
+            attRenderAdvanceTable();
+            attUpdateCalculations();
+            showToast('অগ্রিম এন্ট্রি মোছা হয়েছে', 'info');
+        }
+
+        function attRenderAdvanceTable() {
+            const tbody = document.getElementById('attAdvanceTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (!attData.advances || attData.advances.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-4 text-center text-slate-400 dark:text-slate-500 text-xs">
+                            কোনো অগ্রিম গ্রহণের এন্ট্রি নেই
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            attData.advances.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30';
+                tr.innerHTML = `
+                    <td class="p-2.5 font-medium text-slate-700 dark:text-slate-200">${escapeHTML(item.date)}</td>
+                    <td class="p-2.5 text-slate-600 dark:text-slate-300">${escapeHTML(item.note)}</td>
+                    <td class="p-2.5 text-right font-bold text-amber-600 dark:text-amber-400">৳ ${toBengaliNumber(item.amount)}</td>
+                    <td class="p-2.5 text-center">
+                        <button type="button" onclick="attDeleteAdvanceEntry(${item.id})" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="মুছুন">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function attUpdateCalculations() {
+            const salary = Number(attData.monthlySalary) || 0;
+            const totalDays = Number(attData.totalDays) || 30;
+            const dailyRate = totalDays > 0 ? (salary / totalDays) : 0;
+            const totalAbsentCount = (attData.absentDays || []).length;
+            const totalDeduction = totalAbsentCount * dailyRate;
+            const totalAdvance = (attData.advances || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const netSalary = Math.max(0, salary - totalDeduction - totalAdvance);
+
+            document.getElementById('attDailyRateDisplay').textContent = `৳ ${toBengaliNumber(dailyRate.toFixed(2))} / দিন`;
+            document.getElementById('attSumBaseSalary').textContent = `৳ ${toBengaliNumber(salary)}`;
+            document.getElementById('attSumAbsentDays').textContent = toBengaliNumber(totalAbsentCount);
+            document.getElementById('attSumDeduction').textContent = `- ৳ ${toBengaliNumber(Math.round(totalDeduction))}`;
+            document.getElementById('attSumAdvance').textContent = `- ৳ ${toBengaliNumber(totalAdvance)}`;
+            document.getElementById('attSumNetSalary').textContent = `৳ ${toBengaliNumber(Math.round(netSalary))}`;
+            document.getElementById('attTotalAbsentCountText').textContent = toBengaliNumber(totalAbsentCount);
+
+            attSaveData();
+        }
+
+        // ==========================================
+        // 2. BENGALI NUMBER & WORD CONVERSION HELPERS
+        // ==========================================
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+        function toBengaliNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '০';
+            // Format with commas in South Asian style or standard formatting, then convert digits
+            const formatted = Number(num).toLocaleString('en-IN', {
+                maximumFractionDigits: 2
+            });
+            return formatted.replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function toBengaliDigitsOnly(str) {
+            return String(str).replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function formatDateBengali(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return toBengaliDigitsOnly(isoDate);
+            const [y, m, d] = parts;
+            return `${toBengaliDigitsOnly(d)} ${BENGALI_MONTHS[m] || m}, ${toBengaliDigitsOnly(y)}`;
+        }
+
+        // Convert number to Bengali words (কথায়) up to Crore
+        function numberToBengaliWords(amount) {
+            const num = Math.floor(Math.abs(Number(amount) || 0));
+            if (num === 0) return 'শূন্য টাকা মাত্র';
+
+            const words = [
+                '', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়',
+                'দশ', 'এগারো', 'বারো', 'তেরো', 'চৌদ্দ', 'পনেরো', 'ষোলো', 'সতেরো', 'আঠারো', 'উনিশ',
+                'বিশ', 'একুশ', 'বাইশ', 'তেইশ', 'চব্বিশ', 'পঁচিশ', 'ছাব্বিশ', 'সাতাশ', 'আটাশ', 'ঊনত্রিশ',
+                'ত্রিশ', 'একত্রিশ', 'বত্রিশ', 'তেত্রিশ', 'চৌত্রিশ', 'পঁয়ত্রিশ', 'ছত্রিশ', 'সাঁইত্রিশ', 'আটত্রিশ', 'ঊনচল্লিশ',
+                'চল্লিশ', 'একচল্লিশ', 'বিয়াল্লিশ', 'তেতাল্লিশ', 'চুয়াল্লিশ', 'পঁয়তাল্লিশ', 'ছেচল্লিশ', 'সাতচল্লিশ', 'আটচল্লিশ', 'ঊনপঞ্চাশ',
+                'পঞ্চাশ', 'একান্ন', 'বায়ান্ন', 'তিপ্পান্ন', 'চুয়ান্ন', 'পঞ্চান্ন', 'ছাপ্পান্ন', 'সাতান্ন', 'আটান্ন', 'ঊনষাট',
+                'ষাট', 'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'ঊনসত্তর',
+                'সত্তর', 'একাত্তর', 'বাহাত্তর', 'তিয়াত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আটাত্তর', 'ঊনআশি',
+                'আশি', 'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'আটাশি', 'ঊননব্বই',
+                'নব্বই', 'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'
+            ];
+
+            function convertBelowThousand(n) {
+                let str = '';
+                if (n >= 100) {
+                    str += words[Math.floor(n / 100)] + ' শত ';
+                    n %= 100;
+                }
+                if (n > 0) {
+                    str += words[n] + ' ';
+                }
+                return str.trim();
+            }
+
+            let result = '';
+            let n = num;
+
+            if (n >= 10000000) {
+                result += convertBelowThousand(Math.floor(n / 10000000)) + ' কোটি ';
+                n %= 10000000;
+            }
+            if (n >= 100000) {
+                result += words[Math.floor(n / 100000)] + ' লক্ষ ';
+                n %= 100000;
+            }
+            if (n >= 1000) {
+                result += words[Math.floor(n / 1000)] + ' হাজার ';
+                n %= 1000;
+            }
+            if (n > 0) {
+                result += convertBelowThousand(n);
+            }
+
+            const prefix = amount < 0 ? 'অতিরিক্ত উত্তোলন: ' : '';
+            return prefix + result.trim() + ' টাকা মাত্র';
+        }
+
+        // ==========================================
+        // 3. STORAGE & DATA MANAGEMENT
+        // ==========================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...structuredClone(DEFAULT_STATE),
+                    ...parsed,
+                    profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+                    months: parsed.months || {}
+                };
+            } catch (e) {
+                console.error('Failed to load state:', e);
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+                showToast('ডেটা সংরক্ষণে সমস্যা হয়েছে!', 'error');
+            }
+        }
+
+        function getDefaultMonthKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function ensureMonthData(monthKey) {
+            if (!appState.months[monthKey]) {
+                appState.months[monthKey] = {
+                    baseSalary: appState.profile.defaultBaseSalary ?? 15000,
+                    deductionType: 'amount',
+                    deductionValue: 0,
+                    deductionReason: '',
+                    entries: []
+                };
+                saveState();
+            }
+            return appState.months[monthKey];
+        }
+
+        // ==========================================
+        // 4. INITIALIZATION & EVENT BINDINGS
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Apply saved theme
+            applyTheme(appState.theme);
+
+            // Set initial month & year dropdowns
+            const [initYear, initMonth] = currentMonthKey.split('-');
+            const yearSelect = document.getElementById('yearSelect');
+            const monthSelect = document.getElementById('monthSelect');
+
+            // Ensure current year exists in dropdown
+            if (![...yearSelect.options].some(opt => opt.value === initYear)) {
+                const opt = document.createElement('option');
+                opt.value = initYear;
+                opt.textContent = toBengaliDigitsOnly(initYear);
+                yearSelect.appendChild(opt);
+            }
+            yearSelect.value = initYear;
+            monthSelect.value = initMonth;
+
+            // Listen to Month/Year changes
+            monthSelect.addEventListener('change', onMonthYearChange);
+            yearSelect.addEventListener('change', onMonthYearChange);
+
+            // Listen to Entry Date changes to auto-detect Friday-to-Thursday week
+            document.getElementById('entryDate').addEventListener('change', onEntryDateChange);
+
+            // Listen to Entry Week changes to update current week status hint & calendar highlight
+            document.getElementById('entryWeek').addEventListener('change', renderAll);
+
+            // Populate dynamic Fri-Thu week dropdowns before setting default date
+            populateWeekDropdowns();
+
+            // Set default entry date to today (or within selected month)
+            setDefaultEntryDate();
+
+            // Populate profile inputs
+            document.getElementById('empNameInput').value = appState.profile.employeeName;
+            document.getElementById('companyNameInput').value = appState.profile.companyName;
+
+            // Load current month inputs and render UI
+            syncMonthInputsToUI();
+            renderAll();
+
+            // Initialize embedded Salary & Absence tab
+            attLoadSavedData();
+            attSetupListeners();
+            attRenderCalendar();
+            attRenderAdvanceTable();
+            attUpdateCalculations();
+        });
+
+        // ==========================================
+        // FRIDAY-TO-THURSDAY CALENDAR ENGINE
+        // ==========================================
+        function getFriThuWeeksForMonth(monthKey) {
+            const [yearStr, monthStr] = monthKey.split('-');
+            const year = parseInt(yearStr, 10);
+            const monthIndex = parseInt(monthStr, 10) - 1; // 0-indexed
+            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+            const weeks = [];
+            let currentSlots = new Array(7).fill(null); // index 0 = Friday, ..., 6 = Thursday
+            let weekIndex = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, monthIndex, day);
+                const jsDay = dateObj.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+                // Map JS day to Fri=0, Sat=1, Sun=2, Mon=3, Tue=4, Wed=5, Thu=6
+                const friBasedIdx = (jsDay + 2) % 7;
+                const isoDate = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
+
+                currentSlots[friBasedIdx] = {
+                    day,
+                    isoDate,
+                    jsDay,
+                    friBasedIdx,
+                    dayNameShort: BENGALI_DAY_SHORT[jsDay]
+                };
+
+                // Close week on Thursday (friBasedIdx === 6) or at month end
+                if (friBasedIdx === 6 || day === daysInMonth) {
+                    const activeDays = currentSlots.filter(Boolean);
+                    const firstDay = activeDays[0];
+                    const lastDay = activeDays[activeDays.length - 1];
+                    const label = WEEK_ORDINAL_LABELS[weekIndex] || `${toBengaliNumber(weekIndex + 1)}ম সপ্তাহ`;
+                    const rangeText = firstDay.day === lastDay.day
+                        ? `${firstDay.dayNameShort} ${toBengaliDigitsOnly(firstDay.day)}`
+                        : `${firstDay.dayNameShort} ${toBengaliDigitsOnly(firstDay.day)} – ${lastDay.dayNameShort} ${toBengaliDigitsOnly(lastDay.day)}`;
+
+                    weeks.push({
+                        index: weekIndex,
+                        label,
+                        rangeText,
+                        fullLabel: `${label} (${rangeText})`,
+                        daysCount: activeDays.length,
+                        startDate: firstDay.isoDate,
+                        endDate: lastDay.isoDate,
+                        slots: currentSlots
+                    });
+
+                    weekIndex++;
+                    currentSlots = new Array(7).fill(null);
+                }
+            }
+
+            return weeks;
+        }
+
+        function detectFriThuWeekForDate(isoDate, monthKey) {
+            const weeks = getFriThuWeeksForMonth(monthKey);
+            const found = weeks.find(w => isoDate >= w.startDate && isoDate <= w.endDate);
+            return found ? found.label : (weeks[0]?.label || '১ম সপ্তাহ');
+        }
+
+        function populateWeekDropdowns() {
+            const weeks = getFriThuWeeksForMonth(currentMonthKey);
+            const entryWeekSelect = document.getElementById('entryWeek');
+            const weekFilterSelect = document.getElementById('weekFilter');
+
+            const prevEntryVal = entryWeekSelect.value;
+            const prevFilterVal = weekFilterSelect.value;
+
+            entryWeekSelect.innerHTML = weeks.map(w =>
+                `<option value="${w.label}">${w.fullLabel}</option>`
+            ).join('');
+
+            weekFilterSelect.innerHTML = `<option value="ALL">সকল সপ্তাহ দেখুন</option>` + weeks.map(w =>
+                `<option value="${w.label}">${w.fullLabel}</option>`
+            ).join('');
+
+            if (weeks.some(w => w.label === prevEntryVal)) {
+                entryWeekSelect.value = prevEntryVal;
+            }
+            if (prevFilterVal === 'ALL' || weeks.some(w => w.label === prevFilterVal)) {
+                weekFilterSelect.value = prevFilterVal;
+            } else {
+                weekFilterSelect.value = 'ALL';
+            }
+        }
+
+        function onEntryDateChange() {
+            const dateVal = document.getElementById('entryDate').value;
+            if (!dateVal) return;
+
+            const pickedMonthKey = dateVal.slice(0, 7);
+            if (pickedMonthKey !== currentMonthKey && /^\d{4}-\d{2}$/.test(pickedMonthKey)) {
+                const [y, m] = pickedMonthKey.split('-');
+                const yearSelect = document.getElementById('yearSelect');
+                if (![...yearSelect.options].some(opt => opt.value === y)) {
+                    const opt = document.createElement('option');
+                    opt.value = y;
+                    opt.textContent = toBengaliDigitsOnly(y);
+                    yearSelect.appendChild(opt);
+                }
+                yearSelect.value = y;
+                document.getElementById('monthSelect').value = m;
+                currentMonthKey = pickedMonthKey;
+                syncMonthInputsToUI();
+                populateWeekDropdowns();
+            }
+
+            const detectedWeek = detectFriThuWeekForDate(dateVal, currentMonthKey);
+            document.getElementById('entryWeek').value = detectedWeek;
+            renderAll();
+        }
+
+        function selectCalendarDate(isoDate) {
+            document.getElementById('entryDate').value = isoDate;
+            const detectedWeek = detectFriThuWeekForDate(isoDate, currentMonthKey);
+            document.getElementById('entryWeek').value = detectedWeek;
+            renderAll();
+
+            const amountInput = document.getElementById('entryAmount');
+            amountInput.focus();
+            showToast(`${formatDateBengali(isoDate)} (${detectedWeek}) নির্বাচিত হয়েছে।`, 'info');
+        }
+
+        function onMonthYearChange() {
+            const y = document.getElementById('yearSelect').value;
+            const m = document.getElementById('monthSelect').value;
+            currentMonthKey = `${y}-${m}`;
+            populateWeekDropdowns();
+            resetEntryForm();
+            setDefaultEntryDate();
+            syncMonthInputsToUI();
+            renderAll();
+        }
+
+        function setDefaultEntryDate() {
+            const now = new Date();
+            const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const todayKey = todayIso.slice(0, 7);
+            const dateInput = document.getElementById('entryDate');
+
+            if (currentMonthKey === todayKey) {
+                dateInput.value = todayIso;
+                document.getElementById('entryWeek').value = detectFriThuWeekForDate(todayIso, currentMonthKey);
+            } else {
+                const firstIso = `${currentMonthKey}-01`;
+                dateInput.value = firstIso;
+                document.getElementById('entryWeek').value = detectFriThuWeekForDate(firstIso, currentMonthKey);
+            }
+        }
+
+        function syncMonthInputsToUI() {
+            const monthData = ensureMonthData(currentMonthKey);
+            document.getElementById('baseSalaryInput').value = monthData.baseSalary || '';
+            document.getElementById('deductionType').value = monthData.deductionType || 'amount';
+            document.getElementById('deductionValue').value = monthData.deductionValue || '';
+            document.getElementById('deductionReason').value = monthData.deductionReason || '';
+        }
+
+        // ==========================================
+        // 5. SETTINGS & FORM HANDLERS
+        // ==========================================
+        function saveProfileSettings() {
+            appState.profile.employeeName = document.getElementById('empNameInput').value.trim() || 'কর্মচারী';
+            appState.profile.companyName = document.getElementById('companyNameInput').value.trim() || 'প্রতিষ্ঠান';
+            saveState();
+            renderAll();
+        }
+
+        function saveMonthSettings() {
+            const monthData = ensureMonthData(currentMonthKey);
+            const baseVal = parseFloat(document.getElementById('baseSalaryInput').value);
+            monthData.baseSalary = isNaN(baseVal) ? 0 : Math.max(0, baseVal);
+
+            // Update default base salary for future months
+            if (monthData.baseSalary > 0) {
+                appState.profile.defaultBaseSalary = monthData.baseSalary;
+            }
+
+            monthData.deductionType = document.getElementById('deductionType').value;
+            const dedVal = parseFloat(document.getElementById('deductionValue').value);
+            monthData.deductionValue = isNaN(dedVal) ? 0 : Math.max(0, dedVal);
+            monthData.deductionReason = document.getElementById('deductionReason').value.trim();
+
+            saveState();
+            renderAll();
+        }
+
+        function setQuickAmount(val) {
+            const input = document.getElementById('entryAmount');
+            const current = parseFloat(input.value) || 0;
+            input.value = current + val;
+            input.focus();
+        }
+
+        function fillWeeklyAllowance(mode = 'prorata') {
+            const monthData = ensureMonthData(currentMonthKey);
+            const baseSalary = Number(monthData.baseSalary) || 0;
+            let deductionAmount = 0;
+
+            if (monthData.deductionValue > 0) {
+                if (monthData.deductionType === 'days') {
+                    deductionAmount = Math.round((baseSalary / 30) * monthData.deductionValue);
+                } else {
+                    deductionAmount = Number(monthData.deductionValue);
+                }
+            }
+
+            const netPayable = Math.max(0, baseSalary - deductionAmount);
+            const selectedWeek = document.getElementById('entryWeek').value;
+            const weeks = getFriThuWeeksForMonth(currentMonthKey);
+            const [yStr, mStr] = currentMonthKey.split('-');
+            const totalDaysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
+            const weekObj = weeks.find(w => w.label === selectedWeek) || weeks[0];
+
+            let amountToFill = 0;
+            if (mode === 'quarter') {
+                amountToFill = Math.round((netPayable / 4) * 100) / 100;
+            } else {
+                const daysInWeek = weekObj ? weekObj.daysCount : 7;
+                amountToFill = Math.round((netPayable / totalDaysInMonth) * daysInWeek);
+            }
+
+            const input = document.getElementById('entryAmount');
+            input.value = amountToFill;
+            input.focus();
+
+            const noteInput = document.getElementById('entryNote');
+            if (!noteInput.value.trim()) {
+                noteInput.value = `${weekObj ? weekObj.fullLabel : selectedWeek}-এর প্রাপ্য বেতন`;
+            }
+            showToast(`${selectedWeek}-এর প্রাপ্য ${toBengaliNumber(amountToFill)} ৳ বসানো হয়েছে।`, 'info');
+        }
+
+        function handleEntrySubmit(e) {
+            e.preventDefault();
+            const monthData = ensureMonthData(currentMonthKey);
+
+            const editId = document.getElementById('editEntryId').value;
+            const date = document.getElementById('entryDate').value;
+            const week = document.getElementById('entryWeek').value;
+            const amount = parseFloat(document.getElementById('entryAmount').value);
+            const note = document.getElementById('entryNote').value.trim() || 'সাপ্তাহিক বেতন উত্তোলন';
+
+            if (!date || isNaN(amount) || amount <= 0) {
+                showToast('অনুগ্রহ করে সঠিক তারিখ ও টাকার পরিমাণ লিখুন।', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = monthData.entries.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    monthData.entries[idx] = { id: editId, date, week, amount, note };
+                    showToast('হিসাব সফলভাবে আপডেট করা হয়েছে!', 'success');
+                }
+            } else {
+                const newEntry = {
+                    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    date,
+                    week,
+                    amount,
+                    note
+                };
+                monthData.entries.push(newEntry);
+                showToast(`${toBengaliNumber(amount)} ৳ হিসাবে যোগ করা হয়েছে!`, 'success');
+            }
+
+            // Sort entries chronologically by date
+            monthData.entries.sort((a, b) => a.date.localeCompare(b.date));
+
+            saveState();
+            resetEntryForm();
+            renderAll();
+        }
+
+        function editEntry(id) {
+            const monthData = ensureMonthData(currentMonthKey);
+            const entry = monthData.entries.find(item => item.id === id);
+            if (!entry) return;
+
+            document.getElementById('editEntryId').value = entry.id;
+            document.getElementById('entryDate').value = entry.date;
+            document.getElementById('entryWeek').value = entry.week;
+            document.getElementById('entryAmount').value = entry.amount;
+            document.getElementById('entryNote').value = entry.note;
+
+            document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> <span>তথ্য সম্পাদনা করুন</span>`;
+            document.getElementById('submitBtnText').textContent = 'আপডেট সেভ করুন';
+            document.getElementById('submitEntryBtn').classList.replace('bg-emerald-600', 'bg-amber-600');
+            document.getElementById('submitEntryBtn').classList.replace('hover:bg-emerald-700', 'hover:bg-amber-700');
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+            // Smooth scroll to form on mobile
+            document.getElementById('entryForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetEntryForm() {
+            document.getElementById('editEntryId').value = '';
+            document.getElementById('entryAmount').value = '';
+            document.getElementById('entryNote').value = '';
+            setDefaultEntryDate();
+
+            document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-plus-circle text-emerald-600 dark:text-emerald-400"></i> <span>সাপ্তাহিক টাকা উত্তোলন যোগ করুন</span>`;
+            document.getElementById('submitBtnText').textContent = 'হিসাবে যোগ করুন';
+            document.getElementById('submitEntryBtn').classList.replace('bg-amber-600', 'bg-emerald-600');
+            document.getElementById('submitEntryBtn').classList.replace('hover:bg-amber-700', 'hover:bg-emerald-700');
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function confirmDeleteEntry(id) {
+            openConfirmModal(
+                'এন্ট্রি মুছে ফেলুন',
+                'আপনি কি নিশ্চিতভাবে এই সাপ্তাহিক উত্তোলনের হিসাবটি মুছে ফেলতে চান?',
+                () => {
+                    const monthData = ensureMonthData(currentMonthKey);
+                    monthData.entries = monthData.entries.filter(item => item.id !== id);
+                    saveState();
+                    renderAll();
+                    showToast('হিসাবটি মুছে ফেলা হয়েছে।', 'info');
+                }
+            );
+        }
+
+        function openResetModal() {
+            const [y, m] = currentMonthKey.split('-');
+            const label = `${BENGALI_MONTHS[m]} ${toBengaliDigitsOnly(y)}`;
+            openConfirmModal(
+                'চলতি মাস রিসেট করুন',
+                `আপনি কি "${label}" মাসের সকল সাপ্তাহিক উত্তোলনের তালিকা মুছে ফেলতে চান? (মূল বেতন অপরিবর্তিত থাকবে)`,
+                () => {
+                    const monthData = ensureMonthData(currentMonthKey);
+                    monthData.entries = [];
+                    monthData.deductionValue = 0;
+                    monthData.deductionReason = '';
+                    syncMonthInputsToUI();
+                    saveState();
+                    renderAll();
+                    showToast(`${label} মাসের হিসাব রিসেট করা হয়েছে।`, 'info');
+                }
+            );
+        }
+
+        // ==========================================
+        // 6. CALCULATIONS & UI RENDERING
+        // ==========================================
+        function renderAll() {
+            const monthData = ensureMonthData(currentMonthKey);
+            const [yearStr, monthStr] = currentMonthKey.split('-');
+            const monthYearText = `${BENGALI_MONTHS[monthStr]} ${toBengaliDigitsOnly(yearStr)}`;
+            const weeks = getFriThuWeeksForMonth(currentMonthKey);
+            const totalDaysInMonth = new Date(parseInt(yearStr, 10), parseInt(monthStr, 10), 0).getDate();
+
+            // Update labels
+            document.getElementById('settingsMonthLabel').textContent = monthYearText;
+            document.getElementById('tableSubtitle').textContent = `${monthYearText}-এর সকল সাপ্তাহিক উত্তোলন (শুক্রবার – বৃহস্পতিবার)`;
+
+            // Calculate Salary, Deductions, Withdrawals, Remaining
+            const baseSalary = Number(monthData.baseSalary) || 0;
+            let deductionAmount = 0;
+            let deductionDetailText = 'কোনো কর্তন নেই';
+
+            if (monthData.deductionValue > 0) {
+                if (monthData.deductionType === 'days') {
+                    const perDay = baseSalary / 30;
+                    deductionAmount = Math.round(perDay * monthData.deductionValue);
+                    deductionDetailText = `${toBengaliNumber(monthData.deductionValue)} দিন অনুপস্থিতি${monthData.deductionReason ? ' (' + monthData.deductionReason + ')' : ''}`;
+                } else {
+                    deductionAmount = Number(monthData.deductionValue);
+                    deductionDetailText = monthData.deductionReason || 'সরাসরি কর্তন';
+                }
+            }
+
+            const netPayableSalary = Math.max(0, baseSalary - deductionAmount);
+            const totalWithdrawn = monthData.entries.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const remainingBalance = netPayableSalary - totalWithdrawn;
+
+            // Weekly & Daily Breakdown Calculations
+            const weeklyAllowance4 = Math.round((netPayableSalary / 4) * 100) / 100;
+            const dailyRate = Math.round((baseSalary / 30) * 100) / 100;
+            const actualWeekCount = weeks.length || 5;
+            const weeklyAllowanceActual = Math.round((netPayableSalary / actualWeekCount) * 100) / 100;
+
+            document.getElementById('breakdownNetMonthly').textContent = toBengaliNumber(netPayableSalary);
+            document.getElementById('breakdownWeekly4').textContent = toBengaliNumber(weeklyAllowance4);
+            document.getElementById('breakdownDailyRate').textContent = toBengaliNumber(dailyRate);
+            document.getElementById('breakdownActualWeekLabel').textContent = `${monthYearText}-এর ${toBengaliNumber(actualWeekCount)} সপ্তাহে গড় প্রাপ্য`;
+            document.getElementById('breakdownWeekly5').textContent = toBengaliNumber(weeklyAllowanceActual);
+            document.getElementById('breakdownActualWeekSub').textContent = `মাসিক নিট বেতন ÷ ${toBengaliNumber(actualWeekCount)} শুক্র-বৃহঃ সপ্তাহ`;
+
+            // Calculate Selected Week Status (How much taken vs pro-rata entitlement for selected Fri-Thu week)
+            const selectedWeek = document.getElementById('entryWeek').value;
+            const selectedWeekObj = weeks.find(w => w.label === selectedWeek) || weeks[0];
+            const selectedWeekEntitled = selectedWeekObj
+                ? Math.round((netPayableSalary / totalDaysInMonth) * selectedWeekObj.daysCount)
+                : weeklyAllowance4;
+
+            const selectedWeekWithdrawn = monthData.entries
+                .filter(item => item.week === selectedWeek)
+                .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const selectedWeekRemaining = selectedWeekEntitled - selectedWeekWithdrawn;
+
+            document.getElementById('selectedWeekHint').textContent =
+                `${selectedWeek} (${toBengaliNumber(selectedWeekObj?.daysCount || 7)} দিন): প্রাপ্য ${toBengaliNumber(selectedWeekEntitled)} ৳ | নেওয়া হয়েছে ${toBengaliNumber(selectedWeekWithdrawn)} ৳`;
+
+            const weeklyBadge = document.getElementById('weeklyStatusBadge');
+            if (selectedWeekRemaining > 0) {
+                weeklyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300';
+                weeklyBadge.textContent = `${selectedWeekObj ? selectedWeekObj.fullLabel : selectedWeek}: আরও ${toBengaliNumber(selectedWeekRemaining)} ৳ প্রাপ্য বাকি`;
+            } else if (selectedWeekRemaining === 0 && selectedWeekEntitled > 0) {
+                weeklyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+                weeklyBadge.textContent = `${selectedWeek}: এই সপ্তাহের সম্পূর্ণ প্রাপ্য (${toBengaliNumber(selectedWeekEntitled)} ৳) নেওয়া হয়েছে`;
+            } else {
+                weeklyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+                weeklyBadge.textContent = `${selectedWeek}: প্রাপ্যের চেয়ে ${toBengaliNumber(Math.abs(selectedWeekRemaining))} ৳ বেশি নেওয়া হয়েছে`;
+            }
+
+            // Render Friday-to-Thursday Interactive Calendar
+            renderFriThuCalendar(monthData, weeks, netPayableSalary, totalDaysInMonth, selectedWeek);
+
+            // Update Summary Cards
+            document.getElementById('cardTotalSalary').textContent = toBengaliNumber(baseSalary);
+            document.getElementById('cardNetSalaryNote').textContent = deductionAmount > 0
+                ? `নিট প্রাপ্য বেতন: ${toBengaliNumber(netPayableSalary)} ৳`
+                : 'নির্ধারিত মূল বেতন';
+
+            document.getElementById('cardTotalWithdrawn').textContent = toBengaliNumber(totalWithdrawn);
+            document.getElementById('cardWithdrawCount').textContent = `মোট ${toBengaliNumber(monthData.entries.length)} বার টাকা নেওয়া হয়েছে`;
+
+            document.getElementById('cardDeduction').textContent = toBengaliNumber(deductionAmount);
+            document.getElementById('cardDeductionDetail').textContent = deductionDetailText;
+
+            const remainingCard = document.getElementById('remainingCard');
+            const remainingLabel = document.getElementById('remainingCardLabel');
+            const remainingStatus = document.getElementById('cardRemainingStatus');
+
+            document.getElementById('cardRemaining').textContent = toBengaliNumber(Math.abs(remainingBalance));
+
+            if (remainingBalance < 0) {
+                remainingCard.className = 'bg-rose-600 dark:bg-rose-700 text-white rounded-2xl p-5 shadow-md shadow-rose-600/20 relative overflow-hidden transition-colors';
+                remainingLabel.textContent = 'অতিরিক্ত উত্তোলন (অগ্রিম)';
+                remainingStatus.textContent = 'বেতনের চেয়ে বেশি নেওয়া হয়েছে';
+            } else if (remainingBalance === 0 && netPayableSalary > 0) {
+                remainingCard.className = 'bg-slate-700 dark:bg-slate-600 text-white rounded-2xl p-5 shadow-md relative overflow-hidden transition-colors';
+                remainingLabel.textContent = 'অবশিষ্ট প্রাপ্য বেতন';
+                remainingStatus.textContent = 'সম্পূর্ণ বেতন পরিশোধিত হয়েছে';
+            } else {
+                remainingCard.className = 'bg-emerald-600 dark:bg-emerald-700 text-white rounded-2xl p-5 shadow-md shadow-emerald-600/20 relative overflow-hidden transition-colors';
+                remainingLabel.textContent = 'অবশিষ্ট প্রাপ্য বেতন';
+                remainingStatus.textContent = 'মাস শেষে মালিকের কাছে পাওনা';
+            }
+
+            // Update Progress Bar
+            const pct = netPayableSalary > 0 ? Math.min(100, Math.round((totalWithdrawn / netPayableSalary) * 100)) : (totalWithdrawn > 0 ? 100 : 0);
+            const remPct = Math.max(0, 100 - pct);
+            const progressBar = document.getElementById('progressBar');
+            const progressBadge = document.getElementById('progressBadge');
+
+            progressBar.style.width = `${pct}%`;
+            progressBadge.textContent = `${toBengaliNumber(pct)}% উত্তোলিত`;
+
+            if (remainingBalance < 0) {
+                progressBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-500';
+                progressBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300';
+                document.getElementById('progressText').textContent = `বেতনের চেয়ে ${toBengaliNumber(Math.abs(remainingBalance))} ৳ বেশি নেওয়া হয়েছে`;
+            } else if (pct >= 80) {
+                progressBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-500';
+                progressBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+                document.getElementById('progressText').textContent = `অবশিষ্ট ${toBengaliNumber(remPct)}% পাওনা আছে`;
+            } else {
+                progressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-500';
+                progressBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+                document.getElementById('progressText').textContent = `অবশিষ্ট ${toBengaliNumber(remPct)}% পাওনা আছে`;
+            }
+
+            // Render Table Rows
+            renderTransactionTable(monthData, totalWithdrawn, remainingBalance, weeks);
+
+            // Populate Print Statement Fields
+            populatePrintView(monthYearText, baseSalary, deductionAmount, netPayableSalary, totalWithdrawn, remainingBalance);
+        }
+
+        function renderFriThuCalendar(monthData, weeks, netPayableSalary, totalDaysInMonth, selectedWeek) {
+            const container = document.getElementById('friThuCalendarBody');
+            if (!container) return;
+
+            const now = new Date();
+            const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const selectedFormDate = document.getElementById('entryDate').value;
+
+            // Map withdrawals by ISO date
+            const withdrawalsByDate = {};
+            monthData.entries.forEach(entry => {
+                if (!withdrawalsByDate[entry.date]) {
+                    withdrawalsByDate[entry.date] = { total: 0, count: 0, notes: [] };
+                }
+                withdrawalsByDate[entry.date].total += Number(entry.amount) || 0;
+                withdrawalsByDate[entry.date].count += 1;
+                if (entry.note) withdrawalsByDate[entry.date].notes.push(entry.note);
+            });
+
+            const rowThemes = [
+                'bg-emerald-50/45 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-800/40',
+                'bg-blue-50/45 dark:bg-blue-950/20 border-blue-200/70 dark:border-blue-800/40',
+                'bg-purple-50/45 dark:bg-purple-950/20 border-purple-200/70 dark:border-purple-800/40',
+                'bg-amber-50/45 dark:bg-amber-950/20 border-amber-200/70 dark:border-amber-800/40',
+                'bg-rose-50/45 dark:bg-rose-950/20 border-rose-200/70 dark:border-rose-800/40',
+                'bg-cyan-50/45 dark:bg-cyan-950/20 border-cyan-200/70 dark:border-cyan-800/40'
+            ];
+
+            container.innerHTML = weeks.map((week, idx) => {
+                const isSelectedWeek = week.label === selectedWeek;
+                const weekEntitled = Math.round((netPayableSalary / totalDaysInMonth) * week.daysCount);
+                const weekTaken = monthData.entries
+                    .filter(e => e.week === week.label)
+                    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+                const rowBaseStyle = isSelectedWeek
+                    ? 'bg-indigo-50/90 dark:bg-indigo-950/40 border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-400/50'
+                    : (rowThemes[idx % rowThemes.length]);
+
+                const dayCellsHTML = week.slots.map((slot, slotIdx) => {
+                    if (!slot) {
+                        return `<div class="col-span-1 h-14 rounded-xl bg-slate-100/40 dark:bg-slate-800/30 border border-dashed border-slate-200/70 dark:border-slate-700/50"></div>`;
+                    }
+
+                    const txInfo = withdrawalsByDate[slot.isoDate];
+                    const isToday = slot.isoDate === todayIso;
+                    const isPicked = slot.isoDate === selectedFormDate;
+                    const isFriday = slotIdx === 0;
+                    const isThursday = slotIdx === 6;
+
+                    let cellClasses = 'bg-white dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500';
+                    if (txInfo) {
+                        cellClasses = 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 dark:border-amber-600 shadow-xs';
+                    }
+                    if (isPicked) {
+                        cellClasses += ' ring-2 ring-indigo-500 dark:ring-indigo-400';
+                    }
+
+                    const dayNumColor = isFriday
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : (isThursday ? 'text-amber-700 dark:text-amber-400' : 'text-slate-800 dark:text-slate-100');
+
+                    const tooltip = txInfo
+                        ? `${formatDateBengali(slot.isoDate)} (${week.label}) — উত্তোলন: ${toBengaliNumber(txInfo.total)} ৳`
+                        : `${formatDateBengali(slot.isoDate)} (${week.label}) — ক্লিক করে নির্বাচন করুন`;
+
+                    return `
+                        <button type="button"
+                            onclick="selectCalendarDate('${slot.isoDate}')"
+                            title="${escapeHTML(tooltip)}"
+                            class="col-span-1 h-14 rounded-xl border p-1.5 flex flex-col items-center justify-between transition cursor-pointer relative group ${cellClasses}">
+                            <div class="w-full flex items-center justify-between px-0.5">
+                                <span class="text-sm font-bold leading-none ${dayNumColor}">${toBengaliDigitsOnly(slot.day)}</span>
+                                ${isToday ? '<span class="w-2 h-2 rounded-full bg-emerald-500" title="আজ"></span>' : ''}
+                            </div>
+                            ${txInfo
+                                ? `<span class="w-full text-center text-[10px] font-bold px-1 py-0.5 rounded bg-amber-500 text-white truncate leading-none">${toBengaliNumber(txInfo.total)}৳</span>`
+                                : `<span class="text-[10px] text-slate-400 dark:text-slate-500 opacity-0 group-hover:opacity-100 transition leading-none">+ যোগ</span>`
+                            }
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="grid grid-cols-12 gap-1.5 items-center p-1.5 rounded-2xl border transition ${rowBaseStyle}">
+                        <!-- Week Label & Fri-Thu Range -->
+                        <div class="col-span-3 px-2.5 py-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${week.label}</span>
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-600">
+                                    ${toBengaliNumber(week.daysCount)} দিন
+                                </span>
+                            </div>
+                            <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400 mt-0.5">
+                                ${week.rangeText}
+                            </div>
+                        </div>
+
+                        <!-- 7 Day Cells (Fri -> Thu) -->
+                        ${dayCellsHTML}
+
+                        <!-- Weekly Pro-Rata Entitlement vs Taken -->
+                        <div class="col-span-2 px-2.5 py-1 text-right">
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                প্রাপ্য: <span class="font-bold text-slate-800 dark:text-slate-200">${toBengaliNumber(weekEntitled)} ৳</span>
+                            </div>
+                            <div class="text-[11px] mt-0.5 ${weekTaken > 0 ? 'text-amber-700 dark:text-amber-400 font-bold' : 'text-slate-400 dark:text-slate-500'}">
+                                নেওয়া: ${toBengaliNumber(weekTaken)} ৳
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTransactionTable(monthData, totalWithdrawn, remainingBalance, weeks = []) {
+            const tbody = document.getElementById('transactionTableBody');
+            const tfoot = document.getElementById('transactionTableFoot');
+            const weekFilter = document.getElementById('weekFilter').value;
+
+            const filteredEntries = weekFilter === 'ALL'
+                ? monthData.entries
+                : monthData.entries.filter(e => e.week === weekFilter);
+
+            if (filteredEntries.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 px-4 text-center text-slate-400 dark:text-slate-500">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block opacity-60"></i>
+                            <p class="text-sm font-medium">এই মাসে এখন পর্যন্ত কোনো সাপ্তাহিক টাকা উত্তোলনের হিসাব নেই।</p>
+                            <p class="text-xs mt-1">উপরের ক্যালেন্ডারের তারিখে ক্লিক করে বা বাম পাশের ফর্ম থেকে নতুন হিসাব যোগ করুন।</p>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filteredEntries.map((entry, idx) => {
+                    const matchedWeek = weeks.find(w => w.label === entry.week);
+                    const weekBadgeText = matchedWeek ? `${entry.week} (${matchedWeek.rangeText})` : entry.week;
+                    return `
+                    <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-700/40 transition">
+                        <td class="py-3 px-3 text-center font-semibold text-slate-500 dark:text-slate-400">${toBengaliNumber(idx + 1)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap font-medium text-slate-800 dark:text-slate-200">${formatDateBengali(entry.date)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/50">
+                                ${escapeHTML(weekBadgeText)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-slate-600 dark:text-slate-300">${escapeHTML(entry.note)}</td>
+                        <td class="py-3 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">${toBengaliNumber(entry.amount)} ৳</td>
+                        <td class="no-print py-3 px-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="editEntry('${entry.id}')" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 flex items-center justify-center transition cursor-pointer" title="সম্পাদনা করুন">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeleteEntry('${entry.id}')" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 flex items-center justify-center transition cursor-pointer" title="মুছে ফেলুন">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                }).join('');
+            }
+
+            const filteredTotal = filteredEntries.reduce((s, i) => s + Number(i.amount), 0);
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="4" class="py-3 px-3 text-right text-slate-700 dark:text-slate-300">
+                        ${weekFilter === 'ALL' ? 'সর্বমোট সাপ্তাহিক উত্তোলন:' : `${weekFilter}-এর মোট উত্তোলন:`}
+                    </td>
+                    <td class="py-3 px-3 text-right text-amber-600 dark:text-amber-400 text-base whitespace-nowrap">
+                        ${toBengaliNumber(filteredTotal)} ৳
+                    </td>
+                    <td class="no-print"></td>
+                </tr>
+                <tr class="bg-emerald-50/60 dark:bg-emerald-950/30">
+                    <td colspan="4" class="py-3 px-3 text-right text-slate-800 dark:text-slate-200">
+                        ${remainingBalance < 0 ? 'অতিরিক্ত উত্তোলন (অগ্রিম):' : 'মাস শেষে অবশিষ্ট প্রাপ্য বেতন:'}
+                    </td>
+                    <td class="py-3 px-3 text-right ${remainingBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'} text-base whitespace-nowrap">
+                        ${toBengaliNumber(Math.abs(remainingBalance))} ৳
+                    </td>
+                    <td class="no-print"></td>
+                </tr>
+            `;
+        }
+
+        function populatePrintView(monthYearText, baseSalary, deductionAmount, netPayableSalary, totalWithdrawn, remainingBalance) {
+            const empName = appState.profile.employeeName;
+            const compName = appState.profile.companyName;
+
+            document.getElementById('printCompanyTitle').textContent = compName;
+            document.getElementById('printMonthYear').textContent = monthYearText;
+            document.getElementById('printEmpName').textContent = empName;
+            document.getElementById('printBaseSalary').textContent = `${toBengaliNumber(baseSalary)} ৳`;
+
+            const todayIso = new Date().toISOString().split('T')[0];
+            document.getElementById('printDate').textContent = formatDateBengali(todayIso);
+
+            document.getElementById('printSumBase').textContent = `${toBengaliNumber(baseSalary)} ৳`;
+            document.getElementById('printSumDeduction').textContent = `${toBengaliNumber(deductionAmount)} ৳`;
+            document.getElementById('printSumNet').textContent = `${toBengaliNumber(netPayableSalary)} ৳`;
+            document.getElementById('printSumWithdrawn').textContent = `${toBengaliNumber(totalWithdrawn)} ৳`;
+            document.getElementById('printSumRemaining').textContent = `${toBengaliNumber(remainingBalance)} ৳`;
+            document.getElementById('printAmountInWords').textContent = numberToBengaliWords(remainingBalance);
+
+            document.getElementById('printSignEmpName').textContent = empName;
+            document.getElementById('printSignCompName').textContent = compName;
+        }
+
+        // ==========================================
+        // 7. THEME, PRINT, BACKUP & MODAL UTILITIES
+        // ==========================================
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(appState.theme);
+            saveState();
+        }
+
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function handlePrint() {
+            // Reset filter to ALL before printing so complete statement prints
+            const filter = document.getElementById('weekFilter');
+            if (filter.value !== 'ALL') {
+                filter.value = 'ALL';
+                renderAll();
+            }
+            window.print();
+        }
+
+        function exportBackupJSON() {
+            try {
+                const dataStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateTag = new Date().toISOString().split('T')[0];
+                a.href = url;
+                a.download = `salary_backup_${dateTag}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('ব্যাকআপ ফাইল ডাউনলোড শুরু হয়েছে!', 'success');
+            } catch (err) {
+                showToast('ব্যাকআপ তৈরি করতে সমস্যা হয়েছে।', 'error');
+            }
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object' || !imported.months) {
+                        throw new Error('Invalid format');
+                    }
+                    appState = {
+                        ...structuredClone(DEFAULT_STATE),
+                        ...imported,
+                        profile: { ...DEFAULT_STATE.profile, ...(imported.profile || {}) }
+                    };
+                    if (imported.attendanceData && typeof imported.attendanceData === 'object') {
+                        attData = { ...attData, ...imported.attendanceData };
+                        attSaveData();
+                        document.getElementById('attEmployeeName').value = attData.employeeName || '';
+                        document.getElementById('attMonthPicker').value = attData.selectedMonth || new Date().toISOString().slice(0, 7);
+                        document.getElementById('attMonthlySalary').value = attData.monthlySalary || '';
+                        document.getElementById('attTotalDays').value = attData.totalDays || 30;
+                        attRenderCalendar();
+                        attRenderAdvanceTable();
+                        attUpdateCalculations();
+                    }
+                    saveState();
+                    applyTheme(appState.theme);
+                    document.getElementById('empNameInput').value = appState.profile.employeeName;
+                    document.getElementById('companyNameInput').value = appState.profile.companyName;
+                    populateWeekDropdowns();
+                    syncMonthInputsToUI();
+                    renderAll();
+                    showToast('ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!', 'success');
+                } catch (err) {
+                    showToast('ভুল ব্যাকআপ ফাইল! সঠিক JSON ফাইল নির্বাচন করুন।', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            pendingModalAction = onConfirm;
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('modalConfirmBtn').onclick = () => {
+                if (typeof pendingModalAction === 'function') pendingModalAction();
+                closeModal();
+            };
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingModalAction = null;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white dark:bg-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
